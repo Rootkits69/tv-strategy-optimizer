@@ -860,7 +860,9 @@ initialize().catch(e => appendLog(`Failed to initialize: ${e.message}\n`, "stder
 
 function renderUpdateState(state) {
   if (!state) return;
-  document.getElementById("updateStatus").textContent = "Version " + state.version + " · " + (state.message || (state.configured ? "Private update access configured." : "Enter your activation key to enable updates."));
+  document.getElementById("privateUpdateControls").hidden = Boolean(state.publicFeed);
+  const idleMessage = state.publicFeed ? "Automatic updates are enabled." : state.configured ? "Private update access configured." : "Enter your activation key to enable updates.";
+  document.getElementById("updateStatus").textContent = "Version " + state.version + " · " + (state.message || idleMessage);
   const serverInput = document.getElementById("updateServerUrl");
   if (!serverInput.value && state.serverUrl) serverInput.value = state.serverUrl;
   document.getElementById("installUpdateBtn").disabled = state.status !== "ready";
@@ -872,7 +874,7 @@ document.getElementById("checkUpdatesBtn").addEventListener("click", async () =>
   const button = document.getElementById("checkUpdatesBtn");
   const status = document.getElementById("updateStatus");
   button.disabled = true;
-  status.textContent = "Checking the private release feed…";
+  status.textContent = "Checking for updates…";
   appendLog("[INFO] Checking for a published app update…\n");
   if (typeof betaToast === "function") betaToast("Checking for app updates…");
   try {

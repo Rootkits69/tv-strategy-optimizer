@@ -213,12 +213,14 @@
             <button id="checkUpdatesBtn" class="btn btn-secondary">Check for updates</button>
             <button id="installUpdateBtn" class="btn btn-primary" disabled>Restart to update</button>
           </div>
+          <div id="privateUpdateControls" hidden>
           <p>Enter the update server address and activation key provided by the app owner. Your key is encrypted on this PC.</p>
           <label for="updateServerUrl">Update server address</label>
           <input id="updateServerUrl" type="url" placeholder="https://your-service.onrender.com" />
           <label for="updateToken">Activation key</label>
           <input id="updateToken" type="password" autocomplete="off" placeholder="Your activation key" />
           <button id="saveUpdateAccessBtn" class="btn btn-secondary">Activate updates</button>
+          </div>
         </div>
       </div>
       </details>

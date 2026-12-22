@@ -917,17 +917,20 @@ ipcMain.handle("updates:install", () => updates.install());
 
 app.whenReady().then(() => {
   const { createUpdateService } = require("./updates");
+  const packageConfig = require("../package.json");
   updates = createUpdateService({app, safeStorage, dataRoot,
     canRestart: () => !setupProcess && !Array.from(runners.values()).some(run => run.running),
     notify: state => {
       sendToRenderer("updates:state", state);
       if (state.status === "error") diagnostics.write("error", "updater", state.message);
     },
-    updateServerUrl: require("../package.json").updateServerUrl || "",
+    publicFeed: packageConfig.publicUpdateFeed,
+    updateServerUrl: packageConfig.updateServerUrl || "",
     makeUpdater: options => new (require("electron-updater").NsisUpdater)(options)
   });
   createWindow();
   setTimeout(() => updates.check(), 10000).unref();
+  setInterval(() => updates.check(), 6 * 60 * 60 * 1000).unref();
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

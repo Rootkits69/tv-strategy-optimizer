@@ -24,7 +24,7 @@ npx playwright install chromium
 npm start
 ```
 
-See [Releasing](RELEASING.md) to build an installer or configure optional private updates.
+Installed Windows builds check GitHub Releases automatically. When an update is ready, restart from **Setup → App updates**. See [Releasing](RELEASING.md) for build and publishing instructions.
 
 ## Running Your First Optimization
 

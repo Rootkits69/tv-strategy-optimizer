@@ -1,6 +1,6 @@
 {
   "name": "trading-view-strategy-optimizer",
-  "version": "1.7.6",
+  "version": "1.7.7",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
@@ -78,9 +78,24 @@
           "!.links/**"
         ]
       }
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Rootkits69",
+        "repo": "tv-strategy-optimizer",
+        "private": false,
+        "releaseType": "draft"
+      }
     ]
   },
   "engines": {
     "node": ">=22"
+  },
+  "publicUpdateFeed": {
+    "provider": "github",
+    "owner": "Rootkits69",
+    "repo": "tv-strategy-optimizer",
+    "private": false
   }
 }

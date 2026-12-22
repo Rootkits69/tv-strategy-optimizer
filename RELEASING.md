@@ -4,7 +4,7 @@ Run `npm ci` and `npm run build:win` with Node.js 22 or later. The Setup EXE in 
 
 Push a version tag matching `package.json` to build and create a draft GitHub release. Review those files and publish the draft when ready. A manual workflow run builds the installer without publishing it.
 
-Fresh installs start with a blank chart URL, an empty parameters template, and no update server or activation key. Upgrades keep the existing local app profile. Users can install future releases manually or configure an authorized private update feed under **Setup → App updates**.
+Installed Windows builds check the public GitHub release feed at startup and every six hours while open. Updates download in the background. Choose **Restart to update** in **Setup → App updates** when runs are idle. Users on 1.7.6 can install 1.7.7 manually to join the public feed. Keep the EXE, blockmap, and latest.yml together when publishing.
 
 For the optional private feed, see [update-server/README.md](update-server/README.md). Provide the repository, GitHub token, and activation hashes in the host environment. Before deploying this revision to an existing update service, set `GITHUB_RELEASE_REPO` to its release repository.
 
