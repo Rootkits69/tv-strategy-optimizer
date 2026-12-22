@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Strategy Optimizer</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+  <!-- ══ TITLE BAR ═══════════════════════════════════════════ -->
+  <header class="titlebar">
+    <div class="tbar-left">
+      <img class="logo-icon" src="./assets/logo.png" alt="Strategy Optimizer logo" />
+      <div>
+        <div class="app-name">Strategy Optimizer</div>
+        <div class="app-sub">Your strategy testing lab <span class="beta-tag">BETA</span></div>
+      </div>
+    </div>
+
+    <div class="tbar-center">
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot"></span>
+        <span id="statusText">Idle</span>
+      </div>
+    </div>
+
+    <div class="tbar-right">
+      <button id="startBtn" class="btn btn-primary btn-sm">▶&nbsp;Start Run</button>
+      <button id="stopBtn"  class="btn btn-danger  btn-sm" disabled>■&nbsp;Stop All</button>
+    </div>
+  </header>
+
+  <!-- ══ SIDEBAR ══════════════════════════════════════════════ -->
+  <nav class="sidebar">
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav-item" data-nav="overview"><span class="nav-symbol">◈</span><span>Overview</span></button>
+    <button class="nav-item active" data-nav="params">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="4" y1="7"  x2="20" y2="7"/>
+        <line x1="4" y1="17" x2="20" y2="17"/>
+        <circle cx="9"  cy="7"  r="2.5" fill="currentColor" stroke="none"/>
+        <circle cx="15" cy="17" r="2.5" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>Parameters</span>
+    </button>
+
+    <button class="nav-item" data-nav="setup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+      <span>Setup</span>
+    </button>
+
+    <button class="nav-item" data-nav="runs">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/>
+        <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>
+      </svg>
+      <span>Runs</span>
+    </button>
+
+    <button class="nav-item" data-nav="results">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="18" y1="20" x2="18" y2="10"/>
+        <line x1="12" y1="20" x2="12" y2="4"/>
+        <line x1="6"  y1="20" x2="6"  y2="14"/>
+      </svg>
+      <span>Results</span>
+    </button>
+    <button class="nav-item" data-nav="viewer">
+      <span class="nav-symbol">◈</span>
+      <span>Strategy Viewer</span>
+    </button>
+    <div class="nav-label nav-label-bottom">BETA TOOLKIT</div>
+    <button class="nav-item" data-nav="diagnostics"><span class="nav-symbol">◎</span><span>Diagnostics</span><span id="issueBadge" class="nav-count">0</span></button>
+    <div class="sidebar-note"><span class="privacy-dot"></span> Your sessions stay local<br><small id="buildVersion">Beta workspace</small></div>
+  </nav>
+
+  <!-- ══ CONTENT ══════════════════════════════════════════════ -->
+  <main class="content">
+    <div id="recoveryBanner" class="notice warning" role="status" hidden>Your last session ended unexpectedly. Your saved results are still on this PC. Review Runs and Results before restarting a test.</div>
+    <section id="overviewSection" class="section">
+      <div class="welcome-hero">
+        <div><span class="eyebrow">YOUR STRATEGY WORKSPACE</span><h1>Small changes.<br><em>Clearer answers.</em></h1><p>Explore your strategy’s settings, follow every trial, and keep the results that matter.</p><div class="hero-actions"><button class="btn btn-primary" data-go="setup">Connect your chart →</button><button class="btn btn-secondary" data-go="viewer">View top results</button></div></div>
+        <img src="./assets/logo.png" alt="" class="hero-mark" />
+      </div>
+      <div class="overview-grid">
+        <article class="metric-tile"><span class="tile-icon teal">↗</span><span class="tile-label">Active runs</span><strong id="statActive">0</strong><small>Live on this PC</small></article>
+        <article class="metric-tile"><span class="tile-icon violet">✓</span><span class="tile-label">Completed runs</span><strong id="statCompleted">0</strong><small>Recent run history</small></article>
+        <article class="metric-tile"><span class="tile-icon blue">▥</span><span class="tile-label">Results saved</span><strong id="statResults">0</strong><small>Your local CSV files</small></article>
+        <article class="metric-tile"><span class="tile-icon amber">◎</span><span class="tile-label">Beta issues</span><strong id="statIssues">0</strong><small>Recorded this session</small></article>
+      </div>
+      <div class="overview-columns">
+        <article class="panel"><div class="panel-heading"><h2>Your next steps</h2><span class="pill">GET STARTED</span></div>
+          <div class="journey-row" id="journeySession"><span class="journey-number">1</span><div><strong>Connect TradingView</strong><p>Save your login session on this PC.</p></div><span class="journey-state">Not yet</span></div>
+          <div class="journey-row" id="journeyExtract"><span class="journey-number">2</span><div><strong>Bring in your settings</strong><p>Extract inputs from your chosen chart.</p></div><span class="journey-state">Not yet</span></div>
+          <div class="journey-row"><span class="journey-number">3</span><div><strong>Run your first experiment</strong><p>Choose a Range or List, save, then Start Run.</p></div><button class="btn btn-ghost btn-xs" data-go="params">Choose settings →</button></div>
+        </article>
+        <article class="panel"><div class="panel-heading"><h2>Workspace health</h2><span class="health-dot"></span></div><div class="health-main" id="healthTitle">Ready for your next test</div><p class="muted">Diagnostics are stored locally. Nothing is uploaded automatically.</p><div class="health-row"><span>Browser</span><strong id="healthBrowser">Checking…</strong></div><div class="health-row"><span>Login session</span><strong id="healthSession">Not saved</strong></div><button class="btn btn-ghost" data-go="diagnostics">View diagnostics →</button></article>
+      </div>
+    </section>
+    <section id="diagnosticsSection" class="section">
+      <div class="section-hdr"><div><span class="eyebrow">BETA TOOLKIT</span><h2>Diagnostics &amp; recovery</h2><p>Understand issues without losing track of your work.</p></div><button id="refreshDiagnosticsBtn" class="btn btn-secondary">Refresh health</button></div>
+      <div class="notice info">Reports stay on this PC. Common credentials and URLs are redacted. Review a report before sharing it manually.</div>
+      <div class="panel"><div class="panel-heading"><h2>Local issue history</h2><span id="diagnosticSummary" class="pill">Loading…</span></div><p class="muted">Rotating event logs capture app errors, renderer failures, setup tasks and optimization activity. Recent run history is restored after restart; an unfinished run is marked interrupted.</p><div class="hero-actions"><button id="exportDiagnosticsBtn" class="btn btn-primary">Save beta report</button><button id="openDiagnosticsBtn" class="btn btn-secondary">Open log folder</button></div><p id="diagnosticActionStatus" class="muted" role="status"></p></div>
+      <div id="diagnosticEvents" class="diagnostic-events"></div>
+    </section>
+
+    <!-- ── PARAMETERS ─────────────────────────────────────── -->
+    <section id="paramsSection" class="section active">
+      <div class="section-hdr">
+        <div>
+          <h2>Parameter Builder</h2>
+          <p>Select the settings you want to test and choose their values.</p>
+        </div>
+        <button id="saveParamsBtn" class="btn btn-primary">Save Parameters</button>
+      </div>
+      <div class="url-bar preset-toolbar">
+        <input id="presetName" placeholder="Preset name" aria-label="Preset name">
+        <button id="savePreset" class="btn btn-secondary">Save preset</button>
+        <select id="presetChoice" aria-label="Saved presets"><option value="">Load preset…</option></select>
+        <button id="exportPreset" class="btn btn-secondary">Export JSON</button>
+        <button id="importPreset" class="btn btn-secondary">Import JSON</button>
+        <button id="managePresets" class="btn btn-secondary">Manage presets</button>
+        <dialog id="presetDialog"><form method="dialog"><h3>Saved presets</h3><input id="presetNotes" placeholder="Description or notes"><input id="presetTags" placeholder="Tags"><label><input type="checkbox" id="presetFavorite"> Favorite</label><select id="compareChoice"></select><button type="button" id="comparePreset">Compare</button><pre id="presetDifferences"></pre><div class="dialog-actions"><button type="button" id="updatePreset">Save changes</button><button type="button" id="duplicatePreset">Duplicate</button><button type="button" id="deletePreset">Delete</button><button type="button" id="runPreset">Run this preset</button><button>Close</button></div></form></dialog>
+        <input type="file" hidden id="presetFile" accept=".json">
+      </div>
+      <div class="url-bar condition-toolbar">
+        <label><span>Chart intervals</span><small>Minutes or 30 seconds, separated by commas</small><input id="intervals" placeholder="Current chart, or 1, 5, 15"></label>
+        <label><span>Testing periods</span><small>Days, separated by commas</small><input id="periods" value="30" placeholder="7, 30, 90, 365"></label>
+      </div>
+
+      <div class="parameter-guide">
+        <ol>
+          <li>Enable the settings you want to test. You can select multiple settings in one run.</li>
+          <li>Choose <strong>Range</strong> to test from Start to End using a Step, or <strong>List</strong> for specific values separated by | (for example, 100|150|200). Single tests one value.</li>
+          <li>Click <strong>Save Parameters</strong>, then <strong>Start Run</strong> at the top right.</li>
+        </ol>
+        <p>Checkbox settings can test Off, On, or both. Fields linked to a toggle are marked and saved with each trial so you can match the exact strategy settings to its performance stats.</p>
+        <p>To test another setup, change your selections or values, save parameters, and click Start Run again. Each run keeps its own settings and results.</p>
+      </div>
+      <div class="toolbar">
+        <input id="paramSearchInput" class="search-input" type="text" placeholder="Search parameters…" />
+        <span class="badge" id="paramCount">0 enabled</span>
+      </div>
+
+      <div id="paramList" class="param-grid"></div>
+    </section>
+
+    <!-- ── SETUP ───────────────────────────────────────────── -->
+    <section id="setupSection" class="section">
+      <div class="section-hdr">
+        <div>
+          <h2>Setup Assistant</h2>
+          <p>Log in, extract your chart settings, then choose what to test.</p>
+        </div>
+        <button id="stopSetupBtn" class="btn btn-danger btn-sm">■ Stop Task</button>
+      </div>
+
+      <div class="url-bar">
+        <label class="url-label" for="chartUrl">TradingView chart URL</label>
+        <input id="chartUrl" type="text" placeholder="https://www.tradingview.com/chart/..." />
+        <button id="saveChartBtn" class="btn btn-secondary btn-sm">Save chart</button>
+      </div>
+      <p class="step-desc">Paste the full URL of the chart you want to test. Make sure your strategy is added to that chart. This URL is saved automatically when you open the login window or extract parameters.</p>
+      <p id="setupStatus" class="step-desc" role="status" aria-live="polite">Start by logging in to TradingView.</p>
+      <div id="browserInstallNotice" class="notice info" role="status" hidden>
+        <div><strong>Chromium is required</strong><p class="muted">Install the browser once to use TradingView setup and optimizer runs.</p></div>
+        <button id="installChromiumBtn" class="btn btn-secondary btn-sm">Install Chromium</button>
+      </div>
+      <div class="setup-steps">
+        <div class="setup-step" id="stepSession">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <div class="step-title">Log in to TradingView</div>
+            <ol class="step-desc">
+              <li>Click <strong>Open Window</strong> below to open your chart in the included browser.</li>
+              <li>Log in to your TradingView account in that window.</li>
+              <li>Once you are signed in, return here and click <strong>Confirm — I'm Logged In</strong>.</li>
+            </ol>
+            <p class="step-desc">The app saves your login session on this PC so you do not have to sign in each time. Your password is entered directly on TradingView and is not saved by the optimizer. The app does not upload your saved session file; it uses the session to connect to TradingView.</p>
+            <div class="step-actions">
+              <button id="saveSessionBtn" class="btn btn-primary">Open Window</button>
+              <button id="sendEnterBtn" class="btn btn-secondary" disabled>Confirm — I'm Logged In</button>
+            </div>
+          </div>
+        </div>
+        <div class="setup-step" id="stepExtract">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <div class="step-title">Extract your chart settings</div>
+            <p class="step-desc">After confirmation, the login window closes. Click <strong>Extract Parameters</strong> to reopen the chart listed above with your saved session and read all available strategy input settings. Wait until extraction finishes.</p>
+            <button id="extractParamsBtn" class="btn btn-primary" disabled>Extract Parameters</button>
+          </div>
+        </div>
+        <div class="setup-step" id="stepComplete">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <div class="step-title">Setup complete — choose what to test</div>
+            <p class="step-desc">After extraction, go to <strong>Parameters</strong>. Enable the settings you want to test, then choose Range or List and enter your test values. Click <strong>Save Parameters</strong>, then <strong>Start Run</strong> at the top right. To test another setup, change your settings, save, and start another run.</p>
+            <button id="goToParametersBtn" class="btn btn-secondary">Go to Parameters</button>
+          </div>
+        </div>
+      </div>
+      <details class="setup-extras"><summary>App updates</summary>
+      <div class="setup-step">
+        <div class="step-body">
+          <div class="step-title">App Updates</div>
+          <p id="updateStatus" role="status">Checking update settings…</p>
+          <div class="step-actions">
+            <button id="checkUpdatesBtn" class="btn btn-secondary">Check for updates</button>
+            <button id="installUpdateBtn" class="btn btn-primary" disabled>Restart to update</button>
+          </div>
+          <p>Enter the update server address and activation key provided by the app owner. Your key is encrypted on this PC.</p>
+          <label for="updateServerUrl">Update server address</label>
+          <input id="updateServerUrl" type="url" placeholder="https://your-service.onrender.com" />
+          <label for="updateToken">Activation key</label>
+          <input id="updateToken" type="password" autocomplete="off" placeholder="Your activation key" />
+          <button id="saveUpdateAccessBtn" class="btn btn-secondary">Activate updates</button>
+        </div>
+      </div>
+      </details>
+
+    </section>
+
+    <!-- ── RUNS ────────────────────────────────────────────── -->
+    <section id="runsSection" class="section">
+      <div class="section-hdr">
+        <div>
+          <h2>Optimizer Runs</h2>
+          <p>Configure options and launch optimization runs</p>
+        </div>
+      </div>
+
+      <div class="run-config">
+        <div class="run-config-grid">
+          <label>
+            <span class="field-label">Sample Size</span>
+            <input id="sampleSize" type="number" min="1" placeholder="All combinations" />
+          </label>
+          <label>
+            <span class="field-label">Resume File</span>
+            <input id="resumeFile" type="text" placeholder="results_YYYY-MM-DD.csv" />
+          </label>
+        </div>
+        <div class="run-toggles">
+          <label class="chk-label">
+            <input id="noAdaptive" type="checkbox" />
+            Disable adaptive learning
+          </label>
+          <label class="chk-label">
+            <input id="wipeMemory" type="checkbox" />
+            Wipe memory at start
+          </label>
+          <button id="wipeAdaptiveNowBtn" class="btn btn-ghost btn-sm" style="margin-left:auto">
+            🗑 Wipe Adaptive Data
+          </button>
+        </div>
+      </div>
+
+      <div class="runs-list-hdr">Active &amp; Recent Runs</div>
+      <div id="runCards" class="run-cards"></div>
+    </section>
+
+    <!-- ── RESULTS ─────────────────────────────────────────── -->
+    <section id="resultsSection" class="section">
+      <div class="section-hdr">
+        <div>
+          <h2>Results</h2>
+          <p>Optimization result files — open directly in Excel or Google Sheets</p>
+        </div>
+        <button id="refreshResultsBtn" class="btn btn-secondary btn-sm">↻ Refresh</button>
+      </div>
+      <div id="resultsList" class="results-list"></div>
+    </section>
+
+    <section id="viewerSection" class="section">
+      <div class="section-hdr">
+        <div><span class="eyebrow">STRATEGY LAB</span><h2>Strategy Viewer</h2><p>Compare the best trials with every setting that produced their performance.</p></div>
+        <button id="refreshViewerBtn" class="btn btn-secondary btn-sm">↻ Refresh</button>
+      </div>
+      <div class="viewer-toolbar">
+        <label><span class="field-label">Results run</span><select id="viewerFileSelect"></select></label>
+        <label><span class="field-label">Rank by</span><select id="viewerMetricSelect"><option value="score">Optimizer score</option><option value="netProfit">Net P&amp;L</option><option value="profitFactor">Profit factor</option><option value="winRate">Win rate</option><option value="maxDrawdown">Lowest drawdown</option></select></label>
+        <label><span class="field-label">Show top</span><select id="viewerLimitSelect"><option value="10">10 trials</option><option value="20">20 trials</option><option value="50">50 trials</option><option value="-1">All trials</option></select></label>
+        <label class="viewer-search"><span class="field-label">Find a setting</span><input id="viewerSearchInput" type="search" placeholder="Search setting names or values…" /></label>
+      </div>
+      <div class="url-bar"><label>Filter runs by strategy, symbol, timeframe or period<input id="contextFilter" type="search"></label><label>Minimum net P&amp;L<input id="minProfit" type="number"></label></div>
+      <p id="viewerRunMeta" class="viewer-run-meta" role="status">Choose a results file to explore its best trials.</p>
+      <div id="viewerSummary" class="viewer-summary"></div>
+      <article class="panel viewer-chart-panel"><div class="panel-heading"><h2>Net P&amp;L across ranked trials</h2><span id="viewerChartCaption" class="pill">Top trials</span></div><div id="viewerChart" class="viewer-chart"></div></article>
+      <div id="viewerTable" class="viewer-table-wrap"></div>
+    </section>
+
+  </main>
+
+  <!-- ══ LOG BAR ══════════════════════════════════════════════ -->
+  <footer class="logbar">
+    <div class="logbar-hdr"><div class="activity-heading"><span class="live-dot"></span><span class="logbar-title">Activity console</span><span id="logCount" class="pill">0 events</span></div><div class="log-tools"><label class="sr-only" for="logSearch">Search activity</label><input id="logSearch" placeholder="Search activity…" /><label class="sr-only" for="logFilter">Filter activity</label><select id="logFilter"><option value="all">All activity</option><option value="error">Errors</option><option value="warning">Warnings</option><option value="success">Success</option></select><button id="pauseLogsBtn" title="Freeze the console view; tasks keep running" class="btn btn-ghost btn-xs" aria-pressed="false">Pause view</button><button id="expandLogsBtn" class="btn btn-ghost btn-xs">Expand</button><button id="clearLogsBtn" class="btn btn-ghost btn-xs">Clear</button></div></div>
+    <div id="logs" role="log" aria-label="Application activity" tabindex="0"><div class="console-empty">Ready when you are. App activity will appear here.</div></div>
+  </footer>
+  <div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
+
+  <dialog id="trialDialog"><form method="dialog"><button>Close</button></form><div id="trialBody"></div></dialog>
+  <script src="./workflow.js"></script>
+  <script src="./renderer.js"></script>
+  <script src="./beta.js"></script>
+</body>
+</html>

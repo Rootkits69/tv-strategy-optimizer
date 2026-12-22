@@ -1,0 +1,25 @@
+{
+  "chartUrl": "",
+  "selectors": {
+    "strategyButton": "[data-qa-id=\"backtesting\"][data-active=\"false\"]",
+    "settingsMenuItem": "text=Settings…",
+    "inputsTab": "text=Inputs",
+    "okButton": "button:has-text('OK')",
+    "chartRangeButton": "[data-qa-id=\"date-range-menu\"]",
+    "last30DaysOption": "text=\"Last 30 days\"",
+    "updateReportButton": "button[data-qa-id=\"ui-lib-snackbar-action-button\"]"
+  },
+  "skipLabels": [
+    "🟢 Profit Label Color",
+    "🔴 Loss Label Color",
+    "⚪ Label Text Color",
+    "📍 Label Position",
+    "📏 Label Offset (%)",
+    "📊 Table Display Type",
+    "📍 Table Position",
+    "📅 Backtest Start",
+    "📅 Backtest End",
+    "ℹ️ Version"
+  ],
+  "conditions": {}
+}

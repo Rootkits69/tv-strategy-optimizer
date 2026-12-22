@@ -1,0 +1,86 @@
+{
+  "name": "trading-view-strategy-optimizer",
+  "version": "1.7.6",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "start:cli": "node runner.js",
+    "extract": "node extract-params.js",
+    "login": "node save-session.js",
+    "build:win": "npm run prepare:browser && electron-builder --win nsis --x64 --publish never",
+    "test": "node --test",
+    "check": "node --check runner.js && node --check extract-params.js && node --check save-session.js && node --check electron/main.js && node --check electron/renderer.js && node --check results.js && node --check electron/preload.js && node --check electron/updates.js && node --check scripts/prepare-browser.js && node --check update-server/server.js && node --check electron/diagnostics.js && node --check electron/beta.js && node --check trial-package.js && node --check electron/workflow.js",
+    "prepare:browser": "node scripts/prepare-browser.js",
+    "build:portable": "npm run prepare:browser && electron-builder --win portable --x64 --publish never",
+    "test:server": "npm --prefix update-server test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "TradingView strategy parameter optimizer",
+  "dependencies": {
+    "adm-zip": "^0.6.1",
+    "csv-parser": "^3.2.1",
+    "csv-writer": "^1.6.0",
+    "electron-updater": "^6.8.11",
+    "playwright": "^1.65.0"
+  },
+  "devDependencies": {
+    "electron": "^45.3.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.rootkits.tvoptimizer",
+    "productName": "TV Strategy Optimizer",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "runner.js",
+      "extract-params.js",
+      "save-session.js",
+      "analyze-results.js",
+      "analyze-results-top.js",
+      "config.json",
+      "params_template.csv",
+      "package.json",
+      "results.js",
+      "trial-package.js",
+      "run-validation.js"
+    ],
+    "asar": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "TV-Strategy-Optimizer-Setup-${version}.${ext}",
+      "icon": "electron/assets/app.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "extraResources": [
+      {
+        "from": ".build-browsers",
+        "to": "browsers",
+        "filter": [
+          "**/*",
+          "!.links/**"
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

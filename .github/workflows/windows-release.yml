@@ -1,0 +1,59 @@
+name: Windows installer
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm --prefix update-server ci
+      - run: npx playwright install chromium
+      - run: npm run check
+      - run: npm test
+      - name: Verify release version
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json | ConvertFrom-Json).version
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw "Tag must match package.json version" }
+      - name: Build installer and bundled Chromium
+        run: npm run build:win
+        env:
+          CSC_LINK: ${{ secrets.WINDOWS_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CSC_KEY_PASSWORD }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: |
+            dist/*Setup*.exe
+            dist/*.blockmap
+            dist/latest.yml
+      - name: Create draft release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $assets = Get-ChildItem dist -File | Where-Object { $_.Name -match 'Setup.*\.exe$|\.blockmap$|^latest\.yml$' } | ForEach-Object FullName
+          $existing = gh release view $env:GITHUB_REF_NAME --json isDraft 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            if (($existing | ConvertFrom-Json).isDraft) {
+              gh release upload $env:GITHUB_REF_NAME @assets --clobber
+              if ($LASTEXITCODE -ne 0) { throw "Draft asset upload failed" }
+            } else {
+              Write-Output "Release is already published; preserving its existing installer and metadata."
+            }
+            exit 0
+          }
+          gh release create $env:GITHUB_REF_NAME @assets --draft --verify-tag --title "TV Strategy Optimizer $env:GITHUB_REF_NAME" --generate-notes
+          if ($LASTEXITCODE -ne 0) { throw "Release creation failed" }

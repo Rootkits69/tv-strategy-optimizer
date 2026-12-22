@@ -1,0 +1,55 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('url');
+const path=require('path');
+test('setup guides URL, login confirmation, extraction and Parameters in order',async()=>{
+ const browser=await chromium.launch({headless:true});
+ try {
+ const page=await browser.newPage();
+ await page.addInitScript(()=>{
+   window.calls=[];window.setupCallback=null;
+   window.setupData={hasSession:false,browserBundled:true,chartUrl:'',templateRows:[],currentMap:{}};
+   window.optimizerApp={getState:async()=>({runs:[]}),getSetupState:async()=>({running:false}),loadSetup:async()=>window.setupData,getUiState:async()=>({}),saveUiState:async()=>({}),listResults:async()=>[],onRunnerLog:()=>{},onRunnerStatus:()=>{},onSetupLog:()=>{},onSetupStatus:cb=>{const previous=window.setupCallback;window.setupCallback=payload=>{previous?.(payload);cb(payload)}},onUpdateState:()=>{},getUpdateState:async()=>({version:'test',supported:false}),saveChartUrl:async url=>window.calls.push(['url',url]),startSetupTask:async task=>{window.calls.push(['task',task]);window.setupCallback({running:true,taskName:task,pid:1})},sendSetupEnter:async()=>window.calls.push(['confirm'])};
+ });
+ await page.goto(pathToFileURL(path.resolve('electron/index.html')).href);
+ await page.waitForFunction(()=>Boolean(window.setupCallback));
+ assert.equal(await page.locator('#setupSection').evaluate(el=>el.classList.contains('active')),true);
+ assert.equal(await page.locator('#setupSection #chartUrl').count(),1);
+ assert.equal(await page.locator('#paramsSection #chartUrl').count(),0);
+ assert.equal(await page.locator('#sendEnterBtn').isDisabled(),true);
+ assert.equal(await page.locator('#extractParamsBtn').isDisabled(),true);
+ await page.locator('#saveSessionBtn').click();
+ assert.match(await page.locator('#setupStatus').textContent(),/chart URL/);
+ assert.equal((await page.evaluate(()=>window.calls)).length,0);
+ await page.locator('#chartUrl').fill('https://www.tradingview.com/chart/TEST123/');
+ await page.locator('#saveSessionBtn').click();
+ assert.deepEqual(await page.evaluate(()=>window.calls.slice(0,2)),[['url','https://www.tradingview.com/chart/TEST123/'],['task','save-session']]);
+ assert.equal(await page.locator('#sendEnterBtn').isEnabled(),true);
+ await page.locator('#sendEnterBtn').click();
+ assert.match(await page.locator('#setupStatus').textContent(),/Saving/);
+ assert.equal(await page.locator('#extractParamsBtn').isDisabled(),true);
+ await page.evaluate(()=>{window.setupData.hasSession=true;window.setupCallback({running:false,taskName:'save-session',code:0})});
+ assert.equal(await page.locator('#extractParamsBtn').isEnabled(),true);
+ await page.locator('#extractParamsBtn').click();
+ assert.deepEqual(await page.evaluate(()=>window.calls.slice(-2)),[['url','https://www.tradingview.com/chart/TEST123/'],['task','extract-params']]);
+ await page.evaluate(()=>{window.setupData.templateRows=[{parameter:'length',label:'Length',type:'numeric',defaultValue:'10'}];window.setupCallback({running:false,taskName:'extract-params',code:0})});
+ await page.waitForFunction(()=>document.getElementById('setupStatus').textContent.includes('Setup complete'));
+ assert.equal(await page.locator('#setupSection').evaluate(el=>el.classList.contains('active')),true);
+ await page.locator('[data-nav="overview"]').click();
+ assert.equal(await page.locator('#statActive').textContent(),'0');
+ await page.evaluate(()=>appendLog('[FAIL] Example failure\n[OK] Example success'));
+ await page.locator('#logFilter').selectOption('error');
+ await page.waitForFunction(()=>document.querySelectorAll('#logs .log-line').length===1);
+ assert.match(await page.locator('#logs').textContent(),/Example failure/);
+ assert.ok(!(await page.locator('#logs').textContent()).includes('Example success'));
+ await page.locator('#pauseLogsBtn').click();
+ await page.evaluate(()=>appendLog('[FAIL] Paused example'));
+ assert.ok(!(await page.locator('#logs').textContent()).includes('Paused example'));
+ await page.locator('#pauseLogsBtn').click();
+ assert.match(await page.locator('#logs').textContent(),/Paused example/);
+ await page.locator('[data-nav="setup"]').click();
+ await page.locator('#goToParametersBtn').click();
+ assert.equal(await page.locator('#paramsSection').evaluate(el=>el.classList.contains('active')),true);
+ }finally{await browser.close()}
+});
